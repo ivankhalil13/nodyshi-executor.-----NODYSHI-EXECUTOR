@@ -1,10 +1,122 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>nodyshi-executor</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NODYSHI EXECUTOR</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080808;color:#eee;
+ font-family:Arial,sans-serif
+}
+header{
+ padding:22px 18px;border-bottom:1px solid #292929;
+ background:#101010
+}
+.logo{color:#ff3030;font-size:25px;font-weight:900}
+.sub{color:#999;font-size:12px;margin-top:6px}
+main{max-width:900px;margin:auto;padding:18px}
+.panel{
+ background:#111;border:1px solid #303030;
+ border-radius:12px;padding:15px;margin-bottom:15px
+}
+h3{margin:0 0 12px;color:#ff4242}
+button{
+ background:#e32636;color:white;border:0;
+ padding:11px 16px;border-radius:7px;
+ font-weight:bold;margin:4px 4px 4px 0
+}
+button.secondary{background:#292929;color:#eee}
+textarea{
+ width:100%;min-height:260px;resize:vertical;
+ background:#080808;color:#eee;border:1px solid #333;
+ border-radius:8px;padding:14px;font:14px monospace;
+ outline:none
+}
+#output{
+ min-height:100px;max-height:220px;overflow:auto;
+ white-space:pre-wrap;background:#080808;
+ border:1px solid #333;border-radius:8px;
+ padding:12px;font:13px monospace;color:#bdbdbd
+}
+.status{color:#888;font-size:12px}
+footer{text-align:center;color:#666;padding:25px;font-size:12px}
+</style>
 </head>
 <body>
+<header>
+ <div class="logo">/\ NODYSHI EXECUTOR</div>
+ <div class="sub">STANDALONE LUA PLAYGROUND · @nodyshi</div>
+</header>
+
+<main>
+ <section class="panel">
+  <h3>Dashboard</h3>
+  <p>Welcome to NODYSHI EXECUTOR.</p>
+  <div class="status">Version 1.0 · Browser edition</div>
+ </section>
+
+ <section class="panel">
+  <h3>Script Editor</h3>
+  <textarea id="editor" spellcheck="false">print("Welcome to NODYSHI EXECUTOR!")
+print("Hello, @nodyshi!")</textarea>
+  <br>
+  <button onclick="executeCode()">▶ Execute</button>
+  <button class="secondary" onclick="clearEditor()">Clear</button>
+  <button class="secondary" onclick="saveScript()">Save .lua</button>
+ </section>
+
+ <section class="panel">
+  <h3>Console</h3>
+  <div id="output">NODYSHI console ready.</div>
+  <br>
+  <button class="secondary" onclick="clearConsole()">Clear console</button>
+ </section>
+</main>
+
+<footer>NODYSHI EXECUTOR · @nodyshi</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/fengari-web@0.1.4/dist/fengari-web.js"></script>
+<script>
+const editor=document.getElementById("editor");
+const output=document.getElementById("output");
+
+function log(message){
+ output.textContent += "\n"+message;
+ output.scrollTop=output.scrollHeight;
+}
+
+function executeCode(){
+ output.textContent="Running Lua...\n";
+ try{
+  if(!window.fengari){
+   log("Lua runtime is unavailable. Check your internet connection.");
+   return;
+  }
+  const luaCode=editor.value;
+  const encoded=btoa(unescape(encodeURIComponent(luaCode)));
+  const script=document.createElement("script");
+  script.type="application/lua";
+  script.textContent=decodeURIComponent(escape(atob(encoded)));
+  script.addEventListener("error",()=>log("Lua script error."));
+  document.body.appendChild(script);
+  log("Submitted to the browser Lua runtime.");
+ }catch(error){
+  log("Error: "+error.message);
+ }
+}
+
+function clearEditor(){editor.value=""}
+function clearConsole(){output.textContent="Console cleared."}
+function saveScript(){
+ const blob=new Blob([editor.value],{type:"text/plain"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;a.download="nodyshi-script.lua";a.click();
+ URL.revokeObjectURL(url);
+}
+</script>
 </body>
 </html>
